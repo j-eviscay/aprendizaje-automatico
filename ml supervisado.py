@@ -16,6 +16,24 @@ from sklearn.naive_bayes import GaussianNB
 from sklearn.ensemble import RandomForestClassifier
 import warnings
 
+def calcular_especificidad_vpn_multiclase(y_true, y_pred):
+    cm = confusion_matrix(y_true, y_pred)
+    n_clases = cm.shape[0]
+    especificidades = []
+    vpns = []
+    for i in range(n_clases):
+        tp = cm[i, i]
+        fn = sum(cm[i, :]) - tp
+        fp = sum(cm[:, i]) - tp
+        tn = sum(sum(cm)) - tp - fp - fn
+        
+        especificidad = tn / (tn + fp) if (tn + fp) > 0 else 0
+        vpn = tn / (tn + fn) if (tn + fn) > 0 else 0
+        
+        especificidades.append(especificidad)
+        vpns.append(vpn)
+    return np.mean(especificidades), np.mean(vpns)
+
 #PRIMERA PARTE SUPERVISADO 10 ATRIBUTOS
 
 #PRIMERA PARTE CARGA DE DATOS Y EXPLORARLOS
@@ -46,7 +64,15 @@ X = df.drop(columns='clase')
 y = df['clase']
 #hacer print de métricas y print del head
 #print(df.describe())
-print(df)
+#print(df)
+
+print(df['clase'].value_counts())
+
+
+
+
+
+
 
 #REALIZAR FEATURE SELECTION
 variables_seleccionadas_10atributos = SelectKBest(score_func=lambda X, y: mutual_info_classif(X, y, random_state=42), k=10)
@@ -139,6 +165,13 @@ print(f"\nExactitud Naive Bayes: {exactitud_naive1:.2f}")
 print(f"Precisión Promedio Naive Bayes: {precision_naive1:.2f}")
 print(f"Sensibilidad Promedio Naive Bayes: {sensibilidad_naive1:.2f}")
 
+# Calcular Especificidad y VPN para la primera parte
+esp_knn1, vpn_knn1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_knn1)
+esp_arbol1, vpn_arbol1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_arbol1)
+esp_svm1, vpn_svm1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_svm1)
+esp_regresion1, vpn_regresion1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_regresion1)
+esp_naive1, vpn_naive1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_naive1)
+
 #GRAFICAR SENSIBILIDAD1
 nombres_modelos = ['KNN', 'Arbol de decision', 'SVM', 'Regresion Logistica', 'Naive Bayes']
 
@@ -149,12 +182,83 @@ resultados_sensibilidad = [
     sensibilidad_regresion1,
     sensibilidad_naive1
 ]
+
 plt.figure(figsize=(10, 6))
 plt.bar(nombres_modelos, resultados_sensibilidad, color=['blue', 'green', 'orange', 'purple', 'red'])
 plt.title('Comparativa de Sensibilidad (10 folds) para 10 atributos')
 plt.ylabel('Sensibilidad (0 a 1)')
 plt.ylim(0, 1)
 plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/sensibilidad_10_atributos.png')
+plt.show()
+
+#GRAFICAR EXACTITUD1
+resultados_exactitud = [
+    exactitud_knn1,
+    exactitud_arbol1,
+    exactitud_svm1,
+    exactitud_regresion1,
+    exactitud_naive1
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos, resultados_exactitud, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Exactitud (10 folds) para 10 atributos')
+plt.ylabel('Exactitud (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/exactitud_10_atributos.png')
+plt.show()
+
+#GRAFICAR PRECISION1
+resultados_precision = [
+    precision_knn1,
+    precision_arbol1,
+    precision_svm1,
+    precision_regresion1,
+    precision_naive1
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos, resultados_precision, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Precision (10 folds) para 10 atributos')
+plt.ylabel('Precision (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/precision_10_atributos.png')
+plt.show()
+
+#GRAFICAR VPN1
+resultados_vpn = [
+    vpn_knn1,
+    vpn_arbol1,
+    vpn_svm1,
+    vpn_regresion1,
+    vpn_naive1
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos, resultados_vpn, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de VPN (10 folds) para 10 atributos')
+plt.ylabel('VPN (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/vpn_10_atributos.png')
+plt.show()
+
+
+#GRAFICAR ESPECIFICIDAD1
+resultados_especificidad = [
+    esp_knn1,
+    esp_arbol1,
+    esp_svm1,
+    esp_regresion1,
+    esp_naive1
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos, resultados_especificidad, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Especificidad (10 folds) para 10 atributos')
+plt.ylabel('Especificidad (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/especificidad_10_atributos.png')
 plt.show()
 
 
@@ -245,6 +349,13 @@ print(f"\nExactitud Regresion Logistica: {exactitud_regresion2:.2f}")
 print(f"Precisión Promedio Regresion Logistica: {precision_regresion2:.2f}")
 print(f"Sensibilidad Promedio Regresion Logistica: {sensibilidad_regresion2:.2f}")
 
+# Calcular Especificidad y VPN para la segunda parte
+esp_knn2, vpn_knn2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_knn2)
+esp_arbol2, vpn_arbol2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_arbol2)
+esp_naive2, vpn_naive2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_naive2)
+esp_svm2, vpn_svm2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_svm2)
+esp_regresion2, vpn_regresion2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_regresion2)
+
 #GRAFICAR SENSIBILIDAD2
 nombres_modelos2 = ['KNN', 'Arbol de decision', 'SVM', 'Regresion Logistica', 'Naive Bayes']
 
@@ -262,7 +373,77 @@ plt.title('Comparativa de Sensibilidad (10 folds) para todos los atributos')
 plt.ylabel('Sensibilidad (0 a 1)')
 plt.ylim(0, 1)
 plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/sensibilidad_todos_atributos.png')
 plt.show()
+
+#GRAFICAR EXACTITUD2
+resultados_exactitud = [
+    exactitud_knn2,
+    exactitud_arbol2,
+    exactitud_svm2,
+    exactitud_regresion2,
+    exactitud_naive2
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos2, resultados_exactitud, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Exactitud (10 folds) para todos los atributos')
+plt.ylabel('Exactitud (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/exactitud_todos_atributos.png')
+plt.show()  
+
+#GRAFICAR PRECISION2
+resultados_precision = [
+    precision_knn2,
+    precision_arbol2,
+    precision_svm2,
+    precision_regresion2,
+    precision_naive2
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos2, resultados_precision, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Precision (10 folds) para todos los atributos')
+plt.ylabel('Precision (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/precision_todos_atributos.png')
+plt.show()  
+
+#GRAFICAR VPN2
+resultados_vpn = [
+    vpn_knn2,
+    vpn_arbol2,
+    vpn_svm2,
+    vpn_regresion2,
+    vpn_naive2
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos2, resultados_vpn, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de VPN (10 folds) para todos los atributos')
+plt.ylabel('VPN (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/vpn_todos_atributos.png')
+plt.show()
+
+#GRAFICAR ESPECIFICIDAD2
+resultados_especificidad = [
+    esp_knn2,
+    esp_arbol2,
+    esp_svm2,
+    esp_regresion2,
+    esp_naive2
+]
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos2, resultados_especificidad, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Especificidad (10 folds) para todos los atributos')
+plt.ylabel('Especificidad (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/especificidad_todos_atributos.png')
+plt.show()
+
 
 
 
@@ -360,6 +541,13 @@ print(f"\nExactitud Regresion Logistica: {exactitud_regresion3:.2f}")
 print(f"Precisión Promedio Regresion Logistica: {precision_regresion3:.2f}")
 print(f"Sensibilidad Promedio Regresion Logistica: {sensibilidad_regresion3:.2f}")
 
+# Calcular Especificidad y VPN para la tercera parte
+esp_knn3, vpn_knn3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_knn3)
+esp_arbol3, vpn_arbol3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_arbol3)
+esp_naive3, vpn_naive3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_naive3)
+esp_svm3, vpn_svm3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_svm3)
+esp_regresion3, vpn_regresion3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_regresion3)
+
 
 #GRAFICAR SENSIBILIDAD3
 nombres_modelos6 = ['KNN', 'Arbol de decision', 'SVM', 'Regresion Logistica', 'Naive Bayes']
@@ -378,7 +566,89 @@ plt.title('Comparativa de Sensibilidad (10 folds) para feature selection intelig
 plt.ylabel('Sensibilidad (0 a 1)')
 plt.ylim(0, 1)
 plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/sensibilidad_seleccion_inteligente.png')
 plt.show()
+
+#GRAFICAR EXACTITUD3
+resultados_exactitud3 = [
+    exactitud_knn3,
+    exactitud_arbol3,
+    exactitud_svm3,
+    exactitud_regresion3,
+    exactitud_naive3
+]
+
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos6, resultados_exactitud3, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Exactitud (10 folds) para feature selection inteligente')
+plt.ylabel('Exactitud (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/exactitud_seleccion_inteligente.png')
+plt.show()  
+
+#GRAFICAR PRECISION3
+resultados_precision3 = [
+    precision_knn3,
+    precision_arbol3,
+    precision_svm3,
+    precision_regresion3,
+    precision_naive3
+]
+
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos6, resultados_precision3, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Precisión (10 folds) para feature selection inteligente')
+plt.ylabel('Precisión (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/precision_seleccion_inteligente.png')
+plt.show()  
+
+#GRAFICAR VPN3
+resultados_vpn3 = [
+    vpn_knn3,
+    vpn_arbol3,
+    vpn_svm3,
+    vpn_regresion3,
+    vpn_naive3
+]
+
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos6, resultados_vpn3, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de VPN (10 folds) para feature selection inteligente')
+plt.ylabel('VPN (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/vpn_seleccion_inteligente.png')
+plt.show()  
+
+#GRAFICAR ESPECIFICIDAD3
+resultados_especificidad3 = [
+    esp_knn3,
+    esp_arbol3,
+    esp_svm3,
+    esp_regresion3,
+    esp_naive3
+]
+
+plt.figure(figsize=(10, 6))
+plt.bar(nombres_modelos6, resultados_especificidad3, color=['blue', 'green', 'orange', 'purple', 'red'])
+plt.title('Comparativa de Especificidad (10 folds) para feature selection inteligente')
+plt.ylabel('Especificidad (0 a 1)')
+plt.ylim(0, 1)
+plt.grid(axis='y', linestyle='--')
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/especificidad_seleccion_inteligente.png')
+plt.show()  
+
+
+
+
+
+
+
+
+
 
 #GRAFICAR MEJOR MODELO DE CADA CATEGORIA DE LOS 3 TESTEOS
 tabla = pd.DataFrame({
@@ -393,43 +663,6 @@ print(tabla)
 
 from sklearn.preprocessing import label_binarize
 from sklearn.metrics import roc_curve, auc
-
-def calcular_especificidad_vpn_multiclase(y_true, y_pred):
-    cm = confusion_matrix(y_true, y_pred)
-    n_clases = cm.shape[0]
-    especificidades = []
-    vpns = []
-    for i in range(n_clases):
-        tp = cm[i, i]
-        fn = sum(cm[i, :]) - tp
-        fp = sum(cm[:, i]) - tp
-        tn = sum(sum(cm)) - tp - fp - fn
-        
-        especificidad = tn / (tn + fp) if (tn + fp) > 0 else 0
-        vpn = tn / (tn + fn) if (tn + fn) > 0 else 0
-        
-        especificidades.append(especificidad)
-        vpns.append(vpn)
-    return np.mean(especificidades), np.mean(vpns)
-
-# Calcular Especificidad y VPN para todos los modelos
-esp_knn1, vpn_knn1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_knn1)
-esp_arbol1, vpn_arbol1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_arbol1)
-esp_svm1, vpn_svm1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_svm1)
-esp_regresion1, vpn_regresion1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_regresion1)
-esp_naive1, vpn_naive1 = calcular_especificidad_vpn_multiclase(y_entreno_10atributos, prediccion_naive1)
-
-esp_knn2, vpn_knn2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_knn2)
-esp_arbol2, vpn_arbol2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_arbol2)
-esp_naive2, vpn_naive2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_naive2)
-esp_svm2, vpn_svm2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_svm2)
-esp_regresion2, vpn_regresion2 = calcular_especificidad_vpn_multiclase(y_entreno_todos, prediccion_regresion2)
-
-esp_knn3, vpn_knn3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_knn3)
-esp_arbol3, vpn_arbol3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_arbol3)
-esp_naive3, vpn_naive3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_naive3)
-esp_svm3, vpn_svm3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_svm3)
-esp_regresion3, vpn_regresion3 = calcular_especificidad_vpn_multiclase(y_entreno_fi, prediccion_regresion3)
 
 # Imprimir Tabla Extendida
 tabla_extendida = pd.DataFrame({
@@ -511,4 +744,5 @@ plt.ylabel('Tasa de Verdaderos Positivos (TPR)')
 plt.title('Curva ROC Macro-Average (10-fold CV) - Selección Inteligente')
 plt.legend(loc="lower right")
 plt.grid(True)
+plt.savefig('/home/javier.ev/Escritorio/TRABAJO MACHINE LEARNING/INFORME/curva_roc_seleccion_inteligente.png')
 plt.show()
